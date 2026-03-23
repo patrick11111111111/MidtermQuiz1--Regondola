@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1774258790689,
+    "name": "Emman's Humble Abode",
+    "capacity": "5",
+    "location": "Bayombong, N.V",
+    "price": "150"
+  },
+  {
+    "id": 1774258923682,
+    "name": "La Familia Casa",
+    "capacity": "25",
+    "location": "Ipil, Echague, Isabela",
+    "price": "500"
+  }
+]

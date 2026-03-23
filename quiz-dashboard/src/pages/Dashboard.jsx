@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Container,
   Typography,
@@ -24,7 +24,9 @@ import {
   Add as AddIcon,
   Inbox as InboxIcon,
 } from "@mui/icons-material";
-
+ 
+const API_URL = "http://localhost:5000";
+ 
 function Dashboard() {
   const [halls, setHalls] = useState([]);
   const [open, setOpen] = useState(false);
@@ -35,7 +37,17 @@ function Dashboard() {
     location: "",
     price: "",
   });
-
+ 
+  useEffect(() => {
+    fetchHalls();
+  }, []);
+ 
+  const fetchHalls = async () => {
+    const res = await fetch(`${API_URL}/readhalls`);
+    const data = await res.json();
+    setHalls(data);
+  };
+ 
   function handleOpen(hall = null) {
     if (hall && hall.id) {
       setCurrentHall(hall);
@@ -46,30 +58,47 @@ function Dashboard() {
     }
     setOpen(true);
   }
-
+ 
   function handleClose() {
     setOpen(false);
     setCurrentHall({ name: "", capacity: "", location: "", price: "" });
   }
-
-  function handleSubmit(e) {
+ 
+  async function handleSubmit(e) {
     e.preventDefault();
+ 
     if (isEditing) {
-      setHalls(
-        halls.map((h) => (h.id === currentHall.id ? { ...currentHall } : h)),
-      );
+      await fetch(`${API_URL}/updatehalls/${currentHall.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(currentHall),
+      });
     } else {
-      setHalls([...halls, { ...currentHall, id: Date.now() }]);
+      await fetch(`${API_URL}/createhall`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(currentHall),
+      });
     }
+ 
+    fetchHalls();
     handleClose();
   }
-
-  function handleDelete(id) {
+ 
+  async function handleDelete(id) {
     if (window.confirm("Are you sure you want to delete this venue hall?")) {
-      setHalls(halls.filter((h) => h.id !== id));
+      await fetch(`${API_URL}/deletehalls/${id}`, {
+        method: "DELETE",
+      });
+ 
+      fetchHalls();
     }
   }
-
+ 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       <Box
@@ -91,6 +120,7 @@ function Dashboard() {
           Add Hall
         </Button>
       </Box>
+ 
       <TableContainer component={Paper} elevation={3} sx={{ borderRadius: 2 }}>
         <Table>
           <TableHead sx={{ backgroundColor: "grey.100" }}>
@@ -108,6 +138,7 @@ function Dashboard() {
               </TableCell>
             </TableRow>
           </TableHead>
+ 
           <TableBody>
             {halls.length === 0 ? (
               <TableRow>
@@ -152,7 +183,7 @@ function Dashboard() {
           </TableBody>
         </Table>
       </TableContainer>
-
+ 
       <Dialog open={open} onClose={handleClose} fullWidth maxWidth="xs">
         <form onSubmit={handleSubmit}>
           <DialogTitle sx={{ fontWeight: "bold", pb: 1 }}>
@@ -213,5 +244,5 @@ function Dashboard() {
     </Container>
   );
 }
-
+ 
 export default Dashboard;
